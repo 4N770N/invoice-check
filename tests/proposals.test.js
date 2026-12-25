@@ -124,11 +124,11 @@ test('suggestions that make no sense are refused', async () => {
 });
 
 test('text from a payment or from Claude is shown as plain text on the approval page', async () => {
-  const { payment } = await proposeRefund(1172, 1000);
+  const { payment } = await proposeRefund(1172, 500);
   billing.sql("UPDATE payments SET payer_name = '<script>alert(1)</script>', message = '<img src=x>' WHERE id = ?", payment.id);
-  const r = await propose({ type: 'refund', payment_id: payment.id, amount_cents: 1000, reason: '<b>bold</b>' });
+  const r = await propose({ type: 'refund', payment_id: payment.id, amount_cents: 500, reason: '<b>bold</b>' });
   const page = (await billing.get(`/approve/${r.body.proposal.id}`)).body;
   assert.match(page, /&lt;script&gt;alert\(1\)/);
-  assert.match(page, /10\.00/);
+  assert.match(page, /Refund 5\.00/);
   assert.doesNotMatch(page, /<script|<img|<b>/);
 });
