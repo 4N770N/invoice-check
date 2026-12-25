@@ -60,3 +60,11 @@ CREATE TABLE reminders (
 CREATE VIEW net_payments AS
 SELECT p.*, p.amount_cents - COALESCE((SELECT SUM(r.amount_cents) FROM refunds r WHERE r.payment_id = p.id), 0) AS net_cents
 FROM payments p;
+
+-- Wrong PINs in a row, so nobody can try them all.
+CREATE TABLE pin_attempts (
+  id           INTEGER PRIMARY KEY CHECK (id = 1),
+  wrong        INTEGER NOT NULL DEFAULT 0,
+  locked_until INTEGER NOT NULL DEFAULT 0     -- Unix time in seconds
+);
+INSERT INTO pin_attempts (id) VALUES (1);

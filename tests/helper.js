@@ -18,11 +18,20 @@ async function freePort() {
   return port;
 }
 
+export function setPin(pin, pinFile) {
+  const child = runPhp(['billing/set-pin.php'], { cwd: root, env: { ...process.env, BILLING_PIN_FILE: pinFile }, stdio: ['pipe', 'ignore', 'ignore'] });
+  child.stdin.end(pin + '\n');
+  return once(child, 'close').then(([code]) => code);
+}
+
 // A real invoicing system on its own port, with its own fresh data.
-export async function startBilling() {
+// Tests use a throwaway PIN; leave it out to have none set.
+export async function startBilling({ pin } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'invoice-check-'));
   const dbPath = join(dir, 'billing.db');
-  const env = { ...process.env, BILLING_DB: dbPath };
+  const pinFile = join(dir, 'pin.hash');
+  const env = { ...process.env, BILLING_DB: dbPath, BILLING_PIN_FILE: pinFile };
+  if (pin && await setPin(pin, pinFile) !== 0) throw new Error('setting the PIN failed');
   const seeded = runPhp(['billing/seed.php'], { cwd: root, env, stdio: 'ignore' });
   const [code] = await once(seeded, 'close');
   if (code !== 0) throw new Error('seeding failed');
@@ -51,6 +60,8 @@ export async function startBilling() {
     url, dbPath, sql,
     get: path => request(path),
     post: (path, body) => request(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body ?? {}) }),
+    // What a person does on the approval page.
+    decide: (id, pin, decision = 'approve') => request(`/approve/${id}`, { method: 'POST', body: new URLSearchParams({ pin, decision }) }),
     async stop() {
       if (server.exitCode === null && server.signalCode === null) { server.kill(); await once(server, 'exit'); }
       rmSync(dir, { recursive: true, force: true, maxRetries: 5 });

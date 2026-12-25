@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
-foreach (['db', 'http', 'invoices', 'mismatches'] as $file) {
+ini_set('display_errors', '0');
+foreach (['db', 'http', 'invoices', 'mismatches', 'proposals', 'approval'] as $file) {
     require_once dirname(__DIR__) . "/src/$file.php";
 }
 
@@ -20,6 +21,23 @@ try {
         send_json(200, ['payments' => list_payments($db, isset($_GET['reference']) ? (string) $_GET['reference'] : null)]);
     } elseif ($route === 'GET /api/mismatches') {
         send_json(200, ['today' => DEMO_TODAY, 'mismatches' => find_mismatches($db)]);
+    } elseif ($route === 'POST /api/proposals') {
+        $input = json_decode(file_get_contents('php://input'), true);
+        send_json(201, ['proposal' => create_proposal($db, is_array($input) ? $input : throw invalid('Send a JSON object.'))]);
+    } elseif (preg_match('#^GET /api/proposals/(\d{1,9})$#', $route, $m)) {
+        send_json(200, ['proposal' => get_proposal($db, (int) $m[1])]);
+    } elseif (preg_match('#^POST /api/proposals/(\d{1,9})/apply$#', $route, $m)) {
+        send_json(200, ['proposal' => apply_proposal($db, (int) $m[1])]);
+    } elseif (preg_match('#^(GET|POST) /approve/(\d{1,9})$#', $route, $m)) {
+        get_proposal($db, (int) $m[2]); // 404 if there is no such fix
+        try {
+            if ($m[1] === 'POST') {
+                decide($db, (int) $m[2], (string) ($_POST['pin'] ?? ''), (string) ($_POST['decision'] ?? ''));
+            }
+            show_approval_page($db, (int) $m[2]);
+        } catch (ApiError $e) {
+            show_approval_page($db, (int) $m[2], $e->status, $e->getMessage());
+        }
     } else {
         throw new ApiError(404, 'not_found', 'There is nothing at this address.');
     }
