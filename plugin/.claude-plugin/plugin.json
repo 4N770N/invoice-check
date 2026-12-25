@@ -1,0 +1,8 @@
+{
+  "name": "invoice-check",
+  "version": "0.1.0",
+  "description": "Finds payments that don't match their invoices, explains why, and applies a fix only after a person approves it. A demo with made-up data.",
+  "author": { "name": "4N770N" },
+  "license": "MIT",
+  "keywords": ["invoices", "mcp", "hooks", "demo"]
+}

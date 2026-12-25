@@ -7,6 +7,8 @@
     "seed": "node billing/run-php.js billing/seed.php",
     "pin": "node billing/run-php.js billing/set-pin.php",
     "billing": "node billing/run-php.js -S 127.0.0.1:8099 billing/public/index.php",
-    "test": "node --disable-warning=ExperimentalWarning --test \"tests/*.test.js\" \"plugin/test/*.test.js\""
+    "test": "node --disable-warning=ExperimentalWarning --test \"tests/*.test.js\" \"plugin/test/*.test.js\"",
+    "test:billing": "node --disable-warning=ExperimentalWarning --test \"tests/*.test.js\"",
+    "test:plugin": "node --disable-warning=ExperimentalWarning --test \"plugin/test/*.test.js\""
   }
 }

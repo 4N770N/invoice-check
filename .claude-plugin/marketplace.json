@@ -1,0 +1,12 @@
+{
+  "name": "invoice-check",
+  "description": "A demo plugin that checks payments against invoices.",
+  "owner": { "name": "4N770N" },
+  "plugins": [
+    {
+      "name": "invoice-check",
+      "source": "./plugin",
+      "description": "Finds payments that don't match their invoices. Fixes need a person's approval."
+    }
+  ]
+}
