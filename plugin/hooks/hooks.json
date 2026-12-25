@@ -1,0 +1,29 @@
+{
+  "description": "Blocks apply_fix until a person has approved the fix, and logs every attempt and result.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__plugin_invoice-check_billing__apply_fix",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/approval.js"], "timeout": 10, "onFailure": "block" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__plugin_invoice-check_billing__apply_fix",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/log.js"], "timeout": 10 }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "mcp__plugin_invoice-check_billing__apply_fix",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/log.js"], "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}
