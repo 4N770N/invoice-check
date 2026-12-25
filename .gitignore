@@ -1,0 +1,6 @@
+node_modules/
+billing/data/
+docs/superpowers/
+private/
+plugin/evals/results/
+.superpowers/
