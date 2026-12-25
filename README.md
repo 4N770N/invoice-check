@@ -33,7 +33,7 @@ flowchart LR
 |---|---|---|
 | **Plugin** | Packages everything below for Claude Code | [`plugin/`](plugin) |
 | **Integration** | An MCP server that gives Claude six tools for the invoicing system | [`server/index.js`](plugin/server/index.js) |
-| **Harness: hook** | Runs before every fix. Blocks it unless a person has approved it, or if the check fails for any reason | [`hooks/approval.js`](plugin/hooks/approval.js) |
+| **Harness: hook** | Runs before every fix. Blocks it unless a person has approved it. If the check itself fails, it blocks too | [`hooks/approval.js`](plugin/hooks/approval.js) |
 | **Harness: log** | Records every attempt and result | [`hooks/log.js`](plugin/hooks/log.js) |
 | **Harness: test set** | 10 questions with known answers | [`evals/`](plugin/evals) |
 | **Skill** | Tells Claude how to review, explain and suggest | [`SKILL.md`](plugin/skills/review/SKILL.md) |
@@ -52,11 +52,11 @@ The data has 12 planted problems and 3 cases that only look wrong, such as an ag
 
 <!-- scores -->
 
-The code itself has 33 automated tests.
+The code itself has 36 automated tests.
 
 ## Try it
 
-You need [Claude Code](https://code.claude.com), Node.js 22.13 or newer, and PHP 8.2 or newer with SQLite (Windows: `winget install PHP.PHP.NTS.8.4`).
+You need a recent [Claude Code](https://code.claude.com) (made with 2.1.358), Node.js 22.13 or newer, and PHP 8.2 or newer with SQLite (Windows: `winget install PHP.PHP.NTS.8.4`).
 
 Start the invoicing system and leave it running:
 
@@ -83,7 +83,7 @@ To run the tests: `npm install --prefix plugin`, then `npm test`. `npm run evals
 ## Limits
 
 - This is a demo. It connects to no bank and sends no reminders or money.
-- Everything runs on one computer here, so Claude with full access to that computer could edit the database file directly. In real use, the invoicing system would run on its own server, out of reach.
+- Everything runs on one computer here, so Claude with full access to that computer could get around the approval: edit the database file, or set a new PIN. In real use, the invoicing system would run on its own server, out of reach.
 - The API has no login, so it only listens on your own computer.
 - The payments use Finnish reference numbers and euros only.
 

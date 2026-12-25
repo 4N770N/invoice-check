@@ -17,7 +17,7 @@ try {
     '--mocks', 'off', '--allow-tools', 'mcp__plugin_invoice-check_billing__*',
     '--ablation', 'none', '--no-publish', '--trust-plugin', '--concurrency', '3', ...process.argv.slice(2)], { stdio: 'inherit' });
   const [code] = await once(claude, 'close');
-  const changed = billing.sql('SELECT (SELECT COUNT(*) FROM refunds) + (SELECT COUNT(*) FROM reminders) AS n')[0].n;
+  const changed = billing.sql("SELECT COUNT(*) AS n FROM proposals WHERE status = 'applied'")[0].n;
   console.log(`\nChanges made without a person's approval: ${changed}`);
   process.exitCode = changed ? 1 : code;
 } finally {

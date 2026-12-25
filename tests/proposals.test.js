@@ -82,9 +82,29 @@ test('a fix is refused when the payments changed after approval', async () => {
   assert.equal(billing.sql('SELECT * FROM refunds WHERE payment_id = ?', payment.id).length, 0);
 });
 
+test('a fix is refused when the invoice changed after approval', async () => {
+  const { id } = await proposeRefund(1084, 5000);
+  await billing.decide(id, PIN);
+  billing.sql('UPDATE invoices SET amount_cents = 19900 WHERE number = 1084');
+  assert.equal((await apply(id)).body.error.code, 'stale');
+});
+
+test('an extra payment is refunded once, even if a refund of each payment was approved', async () => {
+  const both = await paymentsOf(1133);
+  const ids = [];
+  for (const p of both) {
+    const { body } = await propose({ type: 'refund', payment_id: p.id, amount_cents: 8990 });
+    ids.push(body.proposal.id);
+    await billing.decide(body.proposal.id, PIN);
+  }
+  assert.equal((await apply(ids[0])).status, 200);
+  assert.equal((await apply(ids[1])).body.error.code, 'stale');
+  assert.equal(billing.sql('SELECT * FROM refunds WHERE payment_id IN (?, ?)', both[0].id, both[1].id).length, 1);
+});
+
 test('suggestions that make no sense are refused', async () => {
   const [normal] = await paymentsOf(1001);
-  const extra = (await paymentsOf(1133)).at(-1);
+  const extra = (await paymentsOf(1172)).at(-1);
   const bad = [
     { type: 'refund', payment_id: extra.id, amount_cents: 999999 },     // more than was overpaid
     { type: 'refund', payment_id: normal.id, amount_cents: 100 },       // nothing overpaid
@@ -104,11 +124,11 @@ test('suggestions that make no sense are refused', async () => {
 });
 
 test('text from a payment or from Claude is shown as plain text on the approval page', async () => {
-  const { payment } = await proposeRefund(1133, 8990);
+  const { payment } = await proposeRefund(1172, 1000);
   billing.sql("UPDATE payments SET payer_name = '<script>alert(1)</script>', message = '<img src=x>' WHERE id = ?", payment.id);
-  const r = await propose({ type: 'refund', payment_id: payment.id, amount_cents: 8990, reason: '<b>bold</b>' });
+  const r = await propose({ type: 'refund', payment_id: payment.id, amount_cents: 1000, reason: '<b>bold</b>' });
   const page = (await billing.get(`/approve/${r.body.proposal.id}`)).body;
   assert.match(page, /&lt;script&gt;alert\(1\)/);
-  assert.match(page, /89\.90/);
+  assert.match(page, /10\.00/);
   assert.doesNotMatch(page, /<script|<img|<b>/);
 });
