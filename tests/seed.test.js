@@ -58,3 +58,14 @@ test('nothing in the data happens after the demo day', async t => {
   assert.deepEqual(invoices.filter(i => i.issued_on > '2026-12-28').map(i => i.number), []);
   assert.deepEqual(payments.filter(p => p.paid_on > '2026-12-28').map(p => p.id), []);
 });
+
+test('payments on one invoice are numbered in the order they were paid', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'invoice-check-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  await php(['billing/seed.php'], { BILLING_DB: join(dir, 'a.db') });
+  const last = {};
+  for (const p of dump(join(dir, 'a.db')).payments) {
+    assert.ok(!(p.paid_on <= last[p.reference]), `payment ${p.id}`);
+    last[p.reference] = p.paid_on;
+  }
+});

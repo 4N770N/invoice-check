@@ -64,11 +64,12 @@ for ($number = 1001; $number <= 1200; $number++) {
     $addInvoice->execute([$number, $customer, $reference, $amount, $day($due, -14), $due, $s['plan'] ?? 0]);
 
     $payments = $s['payments'] ?? ($number <= 1160 ? [$amount] : []);
+    $firstDay = -mt_rand(4, 8);
     foreach ($payments as $i => $cents) {
         // A wrong reference is still a valid one: it just belongs to no invoice.
         $written = empty($s['wrong_reference']) ? $reference : reference_number('56' . $number);
         $message = $i === count($payments) - 1 ? ($s['last_message'] ?? '') : '';
-        $paidOn = min($day($due, $i - mt_rand(1, 6)), DEMO_TODAY);
+        $paidOn = min($day($due, $firstDay + 3 * $i), DEMO_TODAY);
         $addPayment->execute([$written, $cents, $paidOn, CUSTOMERS[$customer - 1], $message]);
     }
 }

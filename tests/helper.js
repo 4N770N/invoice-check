@@ -26,7 +26,7 @@ export function setPin(pin, pinFile) {
 
 // A real invoicing system on its own port, with its own fresh data.
 // Tests use a throwaway PIN; leave it out to have none set.
-export async function startBilling({ pin } = {}) {
+export async function startBilling({ pin, port: wanted } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'invoice-check-'));
   const dbPath = join(dir, 'billing.db');
   const pinFile = join(dir, 'pin.hash');
@@ -36,7 +36,7 @@ export async function startBilling({ pin } = {}) {
   const [code] = await once(seeded, 'close');
   if (code !== 0) throw new Error('seeding failed');
 
-  const port = await freePort();
+  const port = wanted ?? await freePort();
   const url = `http://127.0.0.1:${port}`;
   const server = runPhp(['-S', `127.0.0.1:${port}`, 'billing/public/index.php'], { cwd: root, env, stdio: 'ignore' });
   for (let i = 0; ; i++) {
