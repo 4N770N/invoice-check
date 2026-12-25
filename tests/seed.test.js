@@ -49,3 +49,12 @@ test('the answer key lists 12 problems and 3 traps', () => {
   assert.equal(key.problems.length, 12);
   assert.equal(key.traps.length, 3);
 });
+
+test('nothing in the data happens after the demo day', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'invoice-check-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  await php(['billing/seed.php'], { BILLING_DB: join(dir, 'a.db') });
+  const { invoices, payments } = dump(join(dir, 'a.db'));
+  assert.deepEqual(invoices.filter(i => i.issued_on > '2026-12-28').map(i => i.number), []);
+  assert.deepEqual(payments.filter(p => p.paid_on > '2026-12-28').map(p => p.id), []);
+});

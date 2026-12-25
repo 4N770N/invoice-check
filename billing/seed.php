@@ -59,7 +59,7 @@ for ($number = 1001; $number <= 1200; $number++) {
     $used[$random] = true;
     $amount = $s['amount'] ?? $random;
     $customer = mt_rand(1, count(CUSTOMERS));
-    $due = $s['due'] ?? ($number <= 1160 ? $day('2026-10-01', $number - 1001 >> 1) : $day('2027-01-04', $number - 1161));
+    $due = $s['due'] ?? ($number <= 1160 ? $day('2026-10-01', $number - 1001 >> 1) : $day('2026-12-29', ($number - 1161) % 14));
     $reference = reference_number('55' . $number);
     $addInvoice->execute([$number, $customer, $reference, $amount, $day($due, -14), $due, $s['plan'] ?? 0]);
 
