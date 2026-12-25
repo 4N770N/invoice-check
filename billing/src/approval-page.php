@@ -27,7 +27,7 @@
 </style>
 <main>
   <h1><?= $h($title) ?></h1>
-  <p class="intro">Suggested fix <?= $h($id) ?>. Nothing happens until you approve it.</p>
+  <p class="intro">Suggested fix <?= $h($id) ?><?= $state === null ? ". Nothing happens until you approve it." : "" ?></p>
   <dl>
 <?php foreach ($rows as $name => $value): ?>
     <div><dt><?= $h($name) ?></dt><dd><?= $h($value) ?></dd></div>

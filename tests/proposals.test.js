@@ -38,6 +38,7 @@ test('a refund is applied once, and only after a person approves it', async () =
 
   assert.equal((await billing.decide(id, PIN)).status, 200);
   assert.equal(refunds(), 0); // approving alone moves no money
+  assert.doesNotMatch((await billing.get(`/approve/${id}`)).body, /until you approve/);
   assert.equal((await apply(id)).status, 200);
   r = await apply(id);
   assert.equal(r.status, 409);
