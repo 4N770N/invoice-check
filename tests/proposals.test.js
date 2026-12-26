@@ -38,7 +38,7 @@ test('a refund is applied once, and only after a person approves it', async () =
 
   assert.equal((await billing.decide(id, PIN)).status, 200);
   assert.equal(refunds(), 0); // approving alone moves no money
-  assert.doesNotMatch((await billing.get(`/approve/${id}`)).body, /until you approve/);
+  assert.doesNotMatch((await billing.get(`/approve/${id}`)).body, /ennen kuin hyväksyt/);
   assert.equal((await apply(id)).status, 200);
   r = await apply(id);
   assert.equal(r.status, 409);
@@ -129,6 +129,15 @@ test('text from a payment or from Claude is shown as plain text on the approval 
   const r = await propose({ type: 'refund', payment_id: payment.id, amount_cents: 500, reason: '<b>bold</b>' });
   const page = (await billing.get(`/approve/${r.body.proposal.id}`)).body;
   assert.match(page, /&lt;script&gt;alert\(1\)/);
-  assert.match(page, /Refund 5\.00/);
+  assert.match(page, /Palauta 5,00 €/);
   assert.doesNotMatch(page, /<script|<img|<b>/);
+});
+
+test('the approval page is in Finnish, with Finnish amounts and dates', async () => {
+  const { id } = await proposeRefund(1172, 500);
+  const page = (await billing.get(`/approve/${id}`)).body;
+  for (const text of ['lang="fi"', 'Palauta 5,00 €', 'Lasku', 'Eräpäivä', 'Hyväksy', 'Hylkää', 'ennen kuin hyväksyt']) assert.ok(page.includes(text), text);
+  assert.doesNotMatch(page, /\d{4}-\d{2}-\d{2}/);
+  assert.match((await billing.decide(id, '0000')).body, /Väärä PIN/);
+  assert.match((await billing.decide(id, PIN)).body, /Hyväksytty/);
 });

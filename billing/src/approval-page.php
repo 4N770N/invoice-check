@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $h($title) ?></title>
@@ -27,7 +27,7 @@
 </style>
 <main>
   <h1><?= $h($title) ?></h1>
-  <p class="intro">Suggested fix <?= $h($id) ?><?= $state === null ? ". Nothing happens until you approve it." : "" ?></p>
+  <p class="intro">Korjausehdotus <?= $h($id) ?><?= $state === null ? ". Mitään ei tapahdu, ennen kuin hyväksyt sen." : "" ?></p>
   <dl>
 <?php foreach ($rows as $name => $value): ?>
     <div><dt><?= $h($name) ?></dt><dd><?= $h($value) ?></dd></div>
@@ -40,11 +40,11 @@
   <p class="state" role="status"><?= $h($state) ?></p>
 <?php else: ?>
   <form method="post">
-    <label for="pin">Your PIN</label>
+    <label for="pin">PIN-koodisi</label>
     <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="off" required autofocus>
     <div class="buttons">
-      <button class="go" name="decision" value="approve">Approve</button>
-      <button name="decision" value="reject">Reject</button>
+      <button class="go" name="decision" value="approve">Hyväksy</button>
+      <button name="decision" value="reject">Hylkää</button>
     </div>
   </form>
 <?php endif ?>
