@@ -1,6 +1,6 @@
 # Invoice Check
 
-> **Suomeksi:** Claude Code -liitännäinen, joka etsii maksut, jotka eivät täsmää laskuihin, ja selittää, mistä on kyse. Claude voi ehdottaa korjausta, mutta mitään ei muuteta, ennen kuin ihminen hyväksyy sen PIN-koodilla. Kaikki yritykset, laskut ja maksut ovat keksittyjä.
+> **Suomeksi:** Demo: Claude Code -liitännäinen, joka etsii maksut, jotka eivät täsmää laskuihin, ja selittää, mistä on kyse. Claude voi ehdottaa korjausta, mutta mitään ei muuteta, ennen kuin ihminen hyväksyy sen PIN-koodilla. Kaikki yritykset, laskut ja maksut ovat keksittyjä.
 >
 > - **Integraatio:** MCP-palvelin yhdistää Clauden pieneen laskutusjärjestelmään (PHP ja SQL).
 > - **Harness:** hook estää hyväksymättömät korjaukset, loki kirjaa jokaisen yrityksen, ja testit mittaavat Clauden vastauksia: 30/30 oikein.
@@ -8,7 +8,7 @@
 >
 > Claudelta voi kysyä myös suomeksi. Loput tästä sivusta on englanniksi.
 
-A Claude Code plugin that finds payments that don't match their invoices, explains why, and can fix them **only after a person approves**. All companies, invoices and payments are made up.
+A demo plugin for Claude Code. It finds payments that don't match their invoices, explains why, and can fix them **only after a person approves**. All companies, invoices and payments are made up.
 
 <img src="images/approval.png" alt="The approval page, in Finnish: refund 89.90 euros, with the invoice, the payment, Claude's reason, a PIN field, and buttons to approve or reject" width="480">
 
